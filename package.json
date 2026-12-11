@@ -1,6 +1,14 @@
 {
   "name": "@nuntly/cli",
-  "version": "2.0.0",
+  "version": "2.1.0",
+  "description": "Command-line interface for the Nuntly email API: send emails and manage domains, webhooks, inboxes, contacts and broadcasts from your terminal.",
+  "keywords": [
+    "nuntly",
+    "cli",
+    "email",
+    "email-api",
+    "transactional-email"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -30,7 +38,7 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@nuntly/sdk": "^2.0.0",
+    "@nuntly/sdk": "^2.1.0",
     "@clack/prompts": "^0.10.1",
     "@commander-js/extra-typings": "^13.1.0",
     "commander": "^13.1.0",

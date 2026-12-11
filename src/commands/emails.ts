@@ -253,7 +253,11 @@ emailsCommand
     (value: string, acc: string[] = []) => acc.concat(value),
     [] as string[],
   )
-  .option('--subject <value>', 'The subject of the e-mail (required)')
+  .option('--subject <value>', 'The subject of the e-mail')
+  .option(
+    '--template <value>',
+    'The id or the alias of a transactional template to send. The subject then becomes optional.',
+  )
   .option('--text <value>', 'The plaintext version of the email')
   .option('--html <value>', 'The HTML version of the email')
   .option('--headers <value>', 'The headers to add to the email')
@@ -282,6 +286,7 @@ emailsCommand
         bcc: (opts.bcc as string[] | undefined)?.length ? (opts.bcc as string[]) : undefined,
         replyTo: (opts.replyTo as string[] | undefined)?.length ? (opts.replyTo as string[]) : undefined,
         subject: opts.subject,
+        template: opts.template,
         text: opts.text,
         html: opts.html,
         headers: opts.headers != null ? JSON.parse(opts.headers as string) : undefined,

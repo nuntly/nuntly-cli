@@ -1,5 +1,10 @@
 import { Command, Option } from '@commander-js/extra-typings';
-import type { CreateContactRequest, SetContactTopicMembershipRequest, UpdateContactRequest } from '@nuntly/sdk';
+import type {
+  CreateContactImportRequest,
+  CreateContactRequest,
+  SetContactTopicMembershipRequest,
+  UpdateContactRequest,
+} from '@nuntly/sdk';
 import { confirmAction, createNuntlyClient } from '../auth.js';
 import { resolveBody } from '../files.js';
 import { parseFormat, printError, printResult } from '../output.js';
@@ -12,7 +17,9 @@ contactsCommand.addCommand(segmentsSub);
 
 segmentsSub
   .command('add')
-  .description('Add a contact to a segment. Idempotent.')
+  .description(
+    'Adds a contact to a segment so the broadcasts sent to that segment reach it. Adding a contact that is already a member changes nothing.',
+  )
   .argument('<contact-id>', 'The contactId')
   .argument('<segment-id>', 'The segmentId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
@@ -36,7 +43,9 @@ segmentsSub
 
 segmentsSub
   .command('list')
-  .description("List a contact's segments.")
+  .description(
+    'Lists every segment a contact belongs to, with the date it was added to each one, to see which segment broadcasts can reach the contact.',
+  )
   .argument('<contact-id>', 'The contactId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
   .option('-q, --quiet', 'Shorthand for --format quiet')
@@ -56,7 +65,9 @@ segmentsSub
 
 segmentsSub
   .command('remove')
-  .description('Remove a contact from a segment.')
+  .description(
+    'Removes a contact from a segment, so the broadcasts sent to that segment no longer reach it. The contact and the segment are both kept.',
+  )
   .argument('<contact-id>', 'The contactId')
   .argument('<segment-id>', 'The segmentId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
@@ -81,7 +92,9 @@ segmentsSub
 
 segmentsSub
   .command('retrieve')
-  .description('Check if a contact is in a segment.')
+  .description(
+    'Checks whether a contact belongs to a segment. Returns the date the contact was added, or a not found error when it is not a member.',
+  )
   .argument('<contact-id>', 'The contactId')
   .argument('<segment-id>', 'The segmentId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
@@ -103,12 +116,136 @@ segmentsSub
     }
   });
 
+const importsSub = new Command('imports');
+contactsCommand.addCommand(importsSub);
+
+importsSub
+  .command('create')
+  .description(
+    'Starts a contact import from a CSV file and returns where to upload it. Post the upload form fields, then the file of up to 20 MB, before the link expires.',
+  )
+  .addOption(
+    new Option(
+      '--on-conflict <value>',
+      'What to do with a row whose address matches an existing contact: update it (upsert) or leave it unchanged (skip). Defaults to upsert.',
+    ).choices(['upsert', 'skip'] as const),
+  )
+  .addOption(new Option('--imports-format <value>', 'The file format. Defaults to csv.').choices(['csv'] as const))
+  .option(
+    '--declared-file-size <value>',
+    'The size of the file you will upload, in bytes, at most 20971520. The upload accepts no larger file.',
+  )
+  .option(
+    '--column-mapping <value>',
+    'Maps a header of the file to its target. Headers are compared after removing surrounding whitespace, letter case significant. Exactly one header maps to the email. Unmapped columns are ignored.',
+  )
+  .option('--segments <value>', 'Segments every imported contact is added to, at most 25. Duplicates are collapsed.')
+  .option(
+    '--topics <value>',
+    'Topic states applied to every imported contact, at most 25. Identical entries are collapsed; a topic listed with two states is refused.',
+  )
+  .option('--file <path>', 'Read JSON body from file (use - for stdin)')
+  .option('--idempotency-key <key>', 'Idempotency-Key header (auto-generated when omitted)')
+  .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
+  .option('-q, --quiet', 'Shorthand for --format quiet')
+  .option('--raw', 'Shorthand for --format raw')
+  .option('--fields <fields>', 'Comma-separated list of fields to display')
+  .option('--no-header', 'Omit column headers in table/csv output')
+  .addHelpText(
+    'after',
+    '\nExample:\n  $ nuntly contacts imports create --column-mapping \'{"E-mail":{"type":"email"},"Plan":{"type":"property","name":"plan"}}\'\n  $ cat payload.json | nuntly contacts imports create --file -\n  $ nuntly contacts imports create --file payload.json',
+  )
+  .action(async (opts, cmd) => {
+    try {
+      const { nuntly } = createNuntlyClient(cmd);
+      const body = resolveBody(opts.file, {
+        onConflict: opts.onConflict,
+        format: opts.importsFormat,
+        declaredFileSize: opts.declaredFileSize != null ? Number(opts.declaredFileSize) : undefined,
+        columnMapping: opts.columnMapping != null ? JSON.parse(opts.columnMapping as string) : undefined,
+        segments: opts.segments != null ? JSON.parse(opts.segments as string) : undefined,
+        topics: opts.topics != null ? JSON.parse(opts.topics as string) : undefined,
+      });
+      const result = await withSpinner('Creating...', () =>
+        nuntly.contacts.imports.create(
+          body as CreateContactImportRequest,
+          opts.idempotencyKey ? { idempotencyKey: opts.idempotencyKey as string } : undefined,
+        ),
+      );
+      printResult(result, opts);
+    } catch (error) {
+      printError(error, opts);
+    }
+  });
+
+importsSub
+  .command('list')
+  .description(
+    'Lists your contact imports, most recent first, with the status, the file and how many rows were added, updated, skipped or failed in each.',
+  )
+  .option('--cursor <cursor>', 'Pagination cursor')
+  .option('--limit <limit>', 'The maximum number of results to return, from 1 to 30. Defaults to 30.')
+  .option('--all', 'Fetch all pages (auto-paginate)')
+  .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
+  .option('-q, --quiet', 'Shorthand for --format quiet')
+  .option('--raw', 'Shorthand for --format raw')
+  .option('--fields <fields>', 'Comma-separated list of fields to display')
+  .option('--no-header', 'Omit column headers in table/csv output')
+  .addHelpText(
+    'after',
+    "\nExample:\n  $ nuntly contacts imports list\n  $ nuntly contacts imports list --format json | jq '.data[].id'",
+  )
+  .action(async (opts, cmd) => {
+    try {
+      const { nuntly } = createNuntlyClient(cmd);
+      if (opts.all) {
+        const page = await withSpinner('Loading...', () =>
+          nuntly.contacts.imports.list({ cursor: opts.cursor, limit: opts.limit ? Number(opts.limit) : undefined }),
+        );
+        const all = [] as typeof page.data;
+        for await (const item of page) all.push(item);
+        printResult({ data: all, nextCursor: null }, opts);
+      } else {
+        const page = await withSpinner('Loading...', () =>
+          nuntly.contacts.imports.list({ cursor: opts.cursor, limit: opts.limit ? Number(opts.limit) : undefined }),
+        );
+        printResult({ data: page.data, nextCursor: page.nextCursor }, opts);
+      }
+    } catch (error) {
+      printError(error, opts);
+    }
+  });
+
+importsSub
+  .command('retrieve')
+  .description(
+    'Retrieves a contact import to follow its progress: its status, its file, and how many rows were added, updated, skipped or failed.',
+  )
+  .argument('<import-id>', 'The importId')
+  .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
+  .option('-q, --quiet', 'Shorthand for --format quiet')
+  .option('--raw', 'Shorthand for --format raw')
+  .option('--fields <fields>', 'Comma-separated list of fields to display')
+  .option('--no-header', 'Omit column headers in table/csv output')
+  .addHelpText('after', '\nExample:\n  $ nuntly contacts imports retrieve ctimp_01kabn43yqyxn2bx4ve84mczd3')
+  .action(async (importId, opts, cmd) => {
+    try {
+      const { nuntly } = createNuntlyClient(cmd);
+      const result = await withSpinner('Loading...', () => nuntly.contacts.imports.retrieve(importId));
+      printResult(result, opts);
+    } catch (error) {
+      printError(error, opts);
+    }
+  });
+
 const topicsSub = new Command('topics');
 contactsCommand.addCommand(topicsSub);
 
 topicsSub
   .command('list')
-  .description("List a contact's subscription state per topic.")
+  .description(
+    'Lists every topic of your organization with whether a contact is subscribed to it, so you can show or manage its email preferences.',
+  )
   .argument('<contact-id>', 'The contactId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
   .option('-q, --quiet', 'Shorthand for --format quiet')
@@ -128,7 +265,9 @@ topicsSub
 
 topicsSub
   .command('update')
-  .description('Subscribe or unsubscribe a contact from a topic.')
+  .description(
+    'Subscribes a contact to a topic, or unsubscribes it. Broadcasts sent under a topic skip the contacts who unsubscribed from that topic.',
+  )
   .argument('<contact-id>', 'The contactId')
   .argument('<topic-id>', 'The topicId')
   .addOption(
@@ -164,7 +303,9 @@ topicsSub
 
 contactsCommand
   .command('create')
-  .description('Create a contact.')
+  .description(
+    'Adds a contact to your audience from an email address, with optional property values to personalize your broadcasts. Each address is unique.',
+  )
   .option('--email <value>', 'The contact email address. Stored lowercased and trimmed. (required)')
   .option('--properties <value>', 'Contact properties keyed by name. A null value means not supplied.')
   .option('--file <path>', 'Read JSON body from file (use - for stdin)')
@@ -193,7 +334,9 @@ contactsCommand
 
 contactsCommand
   .command('delete')
-  .description('Delete a contact.')
+  .description(
+    'Removes a contact from your audience for good. Past broadcasts keep its address in their recipient list until your retention window ends.',
+  )
   .argument('<contact-id>', 'The contactId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
   .option('-q, --quiet', 'Shorthand for --format quiet')
@@ -214,7 +357,9 @@ contactsCommand
 
 contactsCommand
   .command('list')
-  .description('List the organization contacts.')
+  .description(
+    'Lists the contacts of your organization, newest first, with their email address and dates. Retrieve a contact to read its property values.',
+  )
   .option('--cursor <cursor>', 'Pagination cursor')
   .option('--limit <limit>', 'The maximum number of results to return, from 1 to 30. Defaults to 30.')
   .option('--all', 'Fetch all pages (auto-paginate)')
@@ -250,7 +395,9 @@ contactsCommand
 
 contactsCommand
   .command('retrieve')
-  .description('Retrieve one contact.')
+  .description(
+    'Retrieves a contact with its email address, the dates it was added and last changed, and the property values used to personalize your broadcasts.',
+  )
   .argument('<contact-id>', 'The contactId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
   .option('-q, --quiet', 'Shorthand for --format quiet')
@@ -270,7 +417,9 @@ contactsCommand
 
 contactsCommand
   .command('update')
-  .description("Update a contact's properties.")
+  .description(
+    'Changes the property values of a contact, or removes one with a null value. The email address of a contact cannot change after it is added.',
+  )
   .argument('<contact-id>', 'The contactId')
   .option(
     '--email <value>',

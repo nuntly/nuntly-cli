@@ -81,7 +81,7 @@ eventsSub.addCommand(eventsDeliveriesSub);
 eventsDeliveriesSub
   .command('list')
   .description(
-    'Lists the delivery attempts of a webhook event to an endpoint, with the status, HTTP response code, response data, and delivery time of each attempt.',
+    'Lists the delivery attempts of a webhook event to an endpoint, with the status, code (HTTP status or a reason such as `dns_error`) and response of each.',
   )
   .argument('<id>', 'The id')
   .argument('<event-id>', 'The eventId')
@@ -110,11 +110,14 @@ webhooksCommand
     'Registers an HTTPS endpoint to receive the event types you subscribe to. The response includes the signing secret used to verify webhook payloads.',
   )
   .option('--name <value>', 'The name of the webhook')
-  .option('--endpoint-url <value>', 'The endpoint URL of the webhook (required)')
+  .option(
+    '--endpoint-url <value>',
+    'The endpoint URL of the webhook. Must be an `https://` URL whose hostname contains a dot. (required)',
+  )
   .addOption(new Option('--status <value>', 'The status of the webhook.').choices(['enabled', 'disabled'] as const))
   .option(
     '--events <value>',
-    'The event types to subscribe to (comma-separated, choices: email.sent, email.delivered, email.opened, email.clicked, email.bounced, email.complained, email.rejected, email.deliveryDelayed, email.failed, message.received, message.security.flagged, message.agent.triggered, message.sent, message.rejected) (required)',
+    'The event types to subscribe to (comma-separated, choices: email.sent, email.delivered, email.opened, email.clicked, email.bounced, email.complained, email.rejected, email.deliveryDelayed, email.failed, message.received, message.security.flagged, message.agent.triggered, message.sent, message.rejected, domain.created, domain.updated, domain.deleted) (required)',
     choiceList([
       'email.sent',
       'email.delivered',
@@ -130,6 +133,9 @@ webhooksCommand
       'message.agent.triggered',
       'message.sent',
       'message.rejected',
+      'domain.created',
+      'domain.updated',
+      'domain.deleted',
     ]),
   )
   .option('--file <path>', 'Read JSON body from file (use - for stdin)')
@@ -248,10 +254,13 @@ webhooksCommand
   )
   .argument('<id>', 'The id')
   .option('--name <value>', 'The name of the webhook')
-  .option('--endpoint-url <value>', 'The endpoint URL of the webhook')
+  .option(
+    '--endpoint-url <value>',
+    'The endpoint URL of the webhook. Must be an `https://` URL whose hostname contains a dot.',
+  )
   .option(
     '--events <value>',
-    'The event types to subscribe to (comma-separated, choices: email.sent, email.delivered, email.opened, email.clicked, email.bounced, email.complained, email.rejected, email.deliveryDelayed, email.failed, message.received, message.security.flagged, message.agent.triggered, message.sent, message.rejected)',
+    'The event types to subscribe to (comma-separated, choices: email.sent, email.delivered, email.opened, email.clicked, email.bounced, email.complained, email.rejected, email.deliveryDelayed, email.failed, message.received, message.security.flagged, message.agent.triggered, message.sent, message.rejected, domain.created, domain.updated, domain.deleted)',
     choiceList([
       'email.sent',
       'email.delivered',
@@ -267,6 +276,9 @@ webhooksCommand
       'message.agent.triggered',
       'message.sent',
       'message.rejected',
+      'domain.created',
+      'domain.updated',
+      'domain.deleted',
     ]),
   )
   .addOption(new Option('--status <value>', 'The status of the webhook.').choices(['enabled', 'disabled'] as const))
