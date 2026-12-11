@@ -12,7 +12,9 @@ topicsCommand.addCommand(membershipsSub);
 
 membershipsSub
   .command('list')
-  .description("List a topic's explicit membership records only. A contact without one is subscribed by default.")
+  .description(
+    'Lists the contacts with a subscription state set for a topic, subscribed or unsubscribed. Every other contact is subscribed to the topic by default.',
+  )
   .argument('<topic-id>', 'The topicId')
   .option('--cursor <cursor>', 'Pagination cursor')
   .option('--limit <limit>', 'The maximum number of results to return, from 1 to 30. Defaults to 30.')
@@ -55,7 +57,9 @@ membershipsSub
 
 topicsCommand
   .command('create')
-  .description('Create a topic.')
+  .description(
+    'Creates a topic, such as a newsletter or product updates, that contacts can unsubscribe from without leaving your other emails. All start subscribed.',
+  )
   .option('--name <value>', 'A name for the topic, shown to your team. Stored lowercased and trimmed. (required)')
   .option('--file <path>', 'Read JSON body from file (use - for stdin)')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
@@ -82,7 +86,9 @@ topicsCommand
 
 topicsCommand
   .command('delete')
-  .description('Delete a topic.')
+  .description(
+    'Deletes a topic. Refused while a contact is unsubscribed from it, or until every broadcast that uses the topic is sent or failed.',
+  )
   .argument('<topic-id>', 'The topicId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
   .option('-q, --quiet', 'Shorthand for --format quiet')
@@ -103,7 +109,9 @@ topicsCommand
 
 topicsCommand
   .command('list')
-  .description('List the organization topics.')
+  .description(
+    'Lists your topics, newest first. Topics let contacts unsubscribe from one kind of email, such as a newsletter, and keep getting the others.',
+  )
   .option('--cursor <cursor>', 'Pagination cursor')
   .option('--limit <limit>', 'The maximum number of results to return, from 1 to 30. Defaults to 30.')
   .option('--all', 'Fetch all pages (auto-paginate)')
@@ -136,7 +144,9 @@ topicsCommand
 
 topicsCommand
   .command('retrieve')
-  .description('Retrieve one topic.')
+  .description(
+    'Retrieves a topic with its name and the dates it was created and last changed. List its memberships to see who unsubscribed from it.',
+  )
   .argument('<topic-id>', 'The topicId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
   .option('-q, --quiet', 'Shorthand for --format quiet')
@@ -156,7 +166,9 @@ topicsCommand
 
 topicsCommand
   .command('update')
-  .description('Rename a topic.')
+  .description(
+    'Renames a topic. Each topic name is unique in your organization, so a name already used by another topic is refused. Subscriptions are kept.',
+  )
   .argument('<topic-id>', 'The topicId')
   .option('--name <value>', 'A name for the topic, shown to your team. Stored lowercased and trimmed. (required)')
   .option('--file <path>', 'Read JSON body from file (use - for stdin)')

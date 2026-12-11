@@ -152,7 +152,7 @@ nuntly api-keys update apk_01ka8k8s80gvx9604cn9am5st4 --name Production
 
 #### `nuntly broadcasts recipients list`
 
-List the recipients of a broadcast.
+Lists who a broadcast was sent to and what happened to each message, newest first, so you can follow delivery once the broadcast goes out.
 
 Arguments: `<broadcast-id>`
 
@@ -164,7 +164,7 @@ nuntly broadcasts recipients list bc_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly broadcasts create`
 
-Create a broadcast for your contacts.
+Creates a draft broadcast to email your contacts: pick a sender on a verified domain, a template, a subject and an audience. Nothing is sent yet.
 
 Required: `--from`
 
@@ -176,7 +176,7 @@ nuntly broadcasts create --from "Tomlinson AI <ray@info.tomlinson.ai>" --name "O
 
 #### `nuntly broadcasts delete`
 
-Delete a draft, scheduled, or failed broadcast.
+Deletes a draft, scheduled or failed broadcast. A broadcast that is sending or already sent stays in your history and cannot be deleted.
 
 Arguments: `<broadcast-id>`
 
@@ -186,7 +186,7 @@ nuntly broadcasts delete bc_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly broadcasts list`
 
-List the organization broadcasts.
+Lists your broadcasts, newest first, to follow what is still a draft, what is scheduled, what is sending and what has already been sent.
 
 Pagination: `--cursor`, `--limit`, `--all`
 
@@ -196,7 +196,7 @@ nuntly broadcasts list
 
 #### `nuntly broadcasts retrieve`
 
-Retrieve a broadcast and its status.
+Retrieves a broadcast to check where it stands: its status and since when, its sender, subject, template, audience and personalization values.
 
 Arguments: `<broadcast-id>`
 
@@ -206,7 +206,7 @@ nuntly broadcasts retrieve bc_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly broadcasts send`
 
-Send a broadcast now or schedule it.
+Sends a broadcast to its audience right away, or schedules it for a later date. The request returns as soon as the send is accepted.
 
 Arguments: `<broadcast-id>`
 
@@ -218,7 +218,7 @@ nuntly broadcasts send bc_01kabn43yqyxn2bx4ve84mczd3 --scheduled-at 2026-03-30T0
 
 #### `nuntly broadcasts update`
 
-Edit a draft or scheduled broadcast.
+Changes the sender, name, subject, template, audience or personalization of a draft or scheduled broadcast, or moves a scheduled one back to draft.
 
 Arguments: `<broadcast-id>`
 
@@ -232,7 +232,7 @@ nuntly broadcasts update bc_01kabn43yqyxn2bx4ve84mczd3 --name "October newslette
 
 #### `nuntly contact-properties create`
 
-Create a contact property.
+Creates a contact property, such as a plan or a first name, to store on your contacts and use in your templates. Its name and type are final.
 
 Required: `--name`, `--type`
 
@@ -244,7 +244,7 @@ nuntly contact-properties create --name plan --type string
 
 #### `nuntly contact-properties delete`
 
-Delete a contact property.
+Deletes a contact property you no longer use. Refused while a contact still has a value for it, so clear those values from your contacts first.
 
 Arguments: `<contact-property-id>`
 
@@ -254,7 +254,7 @@ nuntly contact-properties delete ctpd_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly contact-properties list`
 
-List the organization contact properties.
+Lists the contact properties of your organization: the fields you store on each contact to personalize your broadcasts, newest first.
 
 Pagination: `--cursor`, `--limit`, `--all`
 
@@ -264,7 +264,7 @@ nuntly contact-properties list
 
 #### `nuntly contact-properties retrieve`
 
-Retrieve one contact property.
+Retrieves a contact property with its name, its type, its description and the default value that new contacts get when they do not set it.
 
 Arguments: `<contact-property-id>`
 
@@ -274,7 +274,7 @@ nuntly contact-properties retrieve ctpd_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly contact-properties update`
 
-Update a contact property.
+Changes the description or the default value of a contact property. Its name and its type are set when you create it and cannot change.
 
 Arguments: `<contact-property-id>`
 
@@ -288,7 +288,7 @@ nuntly contact-properties update ctpd_01kabn43yqyxn2bx4ve84mczd3 --description "
 
 #### `nuntly contacts segments add`
 
-Add a contact to a segment. Idempotent.
+Adds a contact to a segment so the broadcasts sent to that segment reach it. Adding a contact that is already a member changes nothing.
 
 Arguments: `<contact-id>`, `<segment-id>`
 
@@ -298,7 +298,7 @@ nuntly contacts segments add ct_01kabn43yqyxn2bx4ve84mczd3 seg_01kabn43yqyxn2bx4
 
 #### `nuntly contacts segments list`
 
-List a contact's segments.
+Lists every segment a contact belongs to, with the date it was added to each one, to see which segment broadcasts can reach the contact.
 
 Arguments: `<contact-id>`
 
@@ -308,7 +308,7 @@ nuntly contacts segments list ct_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly contacts segments remove`
 
-Remove a contact from a segment.
+Removes a contact from a segment, so the broadcasts sent to that segment no longer reach it. The contact and the segment are both kept.
 
 Arguments: `<contact-id>`, `<segment-id>`
 
@@ -318,7 +318,7 @@ nuntly contacts segments remove ct_01kabn43yqyxn2bx4ve84mczd3 seg_01kabn43yqyxn2
 
 #### `nuntly contacts segments retrieve`
 
-Check if a contact is in a segment.
+Checks whether a contact belongs to a segment. Returns the date the contact was added, or a not found error when it is not a member.
 
 Arguments: `<contact-id>`, `<segment-id>`
 
@@ -326,9 +326,39 @@ Arguments: `<contact-id>`, `<segment-id>`
 nuntly contacts segments retrieve ct_01kabn43yqyxn2bx4ve84mczd3 seg_01kabn43yqyxn2bx4ve84mczd3
 ```
 
+#### `nuntly contacts imports create`
+
+Starts a contact import from a CSV file and returns where to upload it. Post the upload form fields, then the file of up to 20 MB, before the link expires.
+
+Optional: `--on-conflict`, `--imports-format`, `--declared-file-size`, `--column-mapping` (JSON), `--segments` (JSON), `--topics` (JSON)
+
+```bash
+nuntly contacts imports create --column-mapping '{"E-mail":{"type":"email"},"Plan":{"type":"property","name":"plan"}}'
+```
+
+#### `nuntly contacts imports list`
+
+Lists your contact imports, most recent first, with the status, the file and how many rows were added, updated, skipped or failed in each.
+
+Pagination: `--cursor`, `--limit`, `--all`
+
+```bash
+nuntly contacts imports list
+```
+
+#### `nuntly contacts imports retrieve`
+
+Retrieves a contact import to follow its progress: its status, its file, and how many rows were added, updated, skipped or failed.
+
+Arguments: `<import-id>`
+
+```bash
+nuntly contacts imports retrieve ctimp_01kabn43yqyxn2bx4ve84mczd3
+```
+
 #### `nuntly contacts topics list`
 
-List a contact's subscription state per topic.
+Lists every topic of your organization with whether a contact is subscribed to it, so you can show or manage its email preferences.
 
 Arguments: `<contact-id>`
 
@@ -338,7 +368,7 @@ nuntly contacts topics list ct_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly contacts topics update`
 
-Subscribe or unsubscribe a contact from a topic.
+Subscribes a contact to a topic, or unsubscribes it. Broadcasts sent under a topic skip the contacts who unsubscribed from that topic.
 
 Arguments: `<contact-id>`, `<topic-id>`
 
@@ -350,7 +380,7 @@ nuntly contacts topics update ct_01kabn43yqyxn2bx4ve84mczd3 tpc_01kabn43yqyxn2bx
 
 #### `nuntly contacts create`
 
-Create a contact.
+Adds a contact to your audience from an email address, with optional property values to personalize your broadcasts. Each address is unique.
 
 Required: `--email`
 
@@ -362,7 +392,7 @@ nuntly contacts create --email jane@example.com
 
 #### `nuntly contacts delete`
 
-Delete a contact.
+Removes a contact from your audience for good. Past broadcasts keep its address in their recipient list until your retention window ends.
 
 Arguments: `<contact-id>`
 
@@ -372,7 +402,7 @@ nuntly contacts delete ct_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly contacts list`
 
-List the organization contacts.
+Lists the contacts of your organization, newest first, with their email address and dates. Retrieve a contact to read its property values.
 
 Pagination: `--cursor`, `--limit`, `--all`
 
@@ -382,7 +412,7 @@ nuntly contacts list
 
 #### `nuntly contacts retrieve`
 
-Retrieve one contact.
+Retrieves a contact with its email address, the dates it was added and last changed, and the property values used to personalize your broadcasts.
 
 Arguments: `<contact-id>`
 
@@ -392,7 +422,7 @@ nuntly contacts retrieve ct_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly contacts update`
 
-Update a contact's properties.
+Changes the property values of a contact, or removes one with a null value. The email address of a contact cannot change after it is added.
 
 Arguments: `<contact-id>`
 
@@ -544,9 +574,9 @@ nuntly emails retrieve em_01ka8k8s80gvx9604cn9am5st4
 
 Send transactional emails through Nuntly platform. It supports HTML and plain-text emails, attachments, labels, custom headers and scheduling.
 
-Required: `--from`, `--to`, `--subject`
+Required: `--from`, `--to`
 
-Optional: `--cc`, `--bcc`, `--reply-to`, `--text`, `--html`, `--headers` (JSON), `--tags` (JSON), `--attachments` (JSON), `--variables` (JSON), `--scheduled-at`
+Optional: `--cc`, `--bcc`, `--reply-to`, `--subject`, `--template`, `--text`, `--html`, `--headers` (JSON), `--tags` (JSON), `--attachments` (JSON), `--variables` (JSON), `--scheduled-at`
 
 ```bash
 nuntly emails send --from "Tomlinson AI <ray@info.tomlinson.ai>" --to brian67@gmail.com --subject "Verify your email address" --text 'Thank you for signing up! Please verify your email address.' --html '<h1>Welcome 🎉</h1><p>Thank you for signing up! Please verify your email address.</p>' --tags '[{"name":"category","value":"transactional"}]'
@@ -836,7 +866,7 @@ nuntly organizations retrieve org_01ka8k8s80gvx9604cn9am5st4
 
 #### `nuntly segments members list`
 
-List the members of a segment.
+Lists the contacts in a segment, most recently added first. These are the contacts a broadcast sent to this segment will reach.
 
 Arguments: `<segment-id>`
 
@@ -848,7 +878,7 @@ nuntly segments members list seg_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly segments create`
 
-Create an organization-level static segment.
+Creates a segment, a named group of contacts such as beta users or VIP customers. Add contacts to it, then send a broadcast to that group only.
 
 Required: `--name`
 
@@ -858,7 +888,7 @@ nuntly segments create --name "vip customers"
 
 #### `nuntly segments delete`
 
-Delete a segment.
+Deletes a segment and empties it, without deleting its contacts. Refused until every broadcast that targets the segment is sent or failed.
 
 Arguments: `<segment-id>`
 
@@ -868,7 +898,7 @@ nuntly segments delete seg_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly segments list`
 
-List the organization segments.
+Lists the segments of your organization, newest first. A segment lets a broadcast reach one group of contacts instead of your whole audience.
 
 Pagination: `--cursor`, `--limit`, `--all`
 
@@ -878,7 +908,7 @@ nuntly segments list
 
 #### `nuntly segments retrieve`
 
-Retrieve one segment.
+Retrieves a segment with its name and the dates it was created and last changed. List its members to see which contacts a broadcast would reach.
 
 Arguments: `<segment-id>`
 
@@ -888,7 +918,7 @@ nuntly segments retrieve seg_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly segments update`
 
-Rename a segment.
+Renames a segment. Each segment name is unique in your organization, so a name already used by another segment is refused. Its members are kept.
 
 Arguments: `<segment-id>`
 
@@ -902,7 +932,7 @@ nuntly segments update seg_01kabn43yqyxn2bx4ve84mczd3 --name "vip customers"
 
 #### `nuntly templates versions create`
 
-Create a draft version of a template.
+Writes new content for a template as a draft version: subject, HTML, optional text and the variables it uses. Publish it when it is ready.
 
 Arguments: `<template-id>`
 
@@ -916,7 +946,7 @@ nuntly templates versions create tpl_01kabn43yqyxn2bx4ve84mczd3 --subject "Verif
 
 #### `nuntly templates versions list`
 
-List the versions of a template.
+Lists the versions of a template, newest first, to compare drafts with the published version and see when each one was published.
 
 Arguments: `<template-id>`
 
@@ -928,7 +958,7 @@ nuntly templates versions list tpl_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly templates versions publish`
 
-Publish a draft template version.
+Publishes a draft version so new broadcasts and new sends of the template use it. Its content is checked first, and a version that fails is refused.
 
 Arguments: `<template-id>`, `<version-id>`
 
@@ -938,7 +968,7 @@ nuntly templates versions publish tpl_01kabn43yqyxn2bx4ve84mczd3 tpv_01kabn43yqy
 
 #### `nuntly templates versions retrieve`
 
-Retrieve one content version.
+Retrieves a template version with its subject, its status, its variables and the date it was published. Download its HTML and text separately.
 
 Arguments: `<template-id>`, `<version-id>`
 
@@ -948,7 +978,7 @@ nuntly templates versions retrieve tpl_01kabn43yqyxn2bx4ve84mczd3 tpv_01kabn43yq
 
 #### `nuntly templates versions content retrieve`
 
-Get download links for a version's HTML and text.
+Gives temporary links to download the HTML and text content of a template version, with the time each link expires or why it is missing.
 
 Arguments: `<template-id>`, `<version-id>`
 
@@ -958,9 +988,11 @@ nuntly templates versions content retrieve tpl_01kabn43yqyxn2bx4ve84mczd3 tpv_01
 
 #### `nuntly templates create`
 
-Create a template.
+Creates a template for a broadcast or a transactional email, with a name and an optional alias. Write its content as versions, then publish one.
 
 Required: `--name`
+
+Optional: `--type`, `--alias`
 
 ```bash
 nuntly templates create --name "Welcome email"
@@ -968,7 +1000,7 @@ nuntly templates create --name "Welcome email"
 
 #### `nuntly templates delete`
 
-Delete a template and its versions.
+Deletes a template and all its versions. Refused once any broadcast, sent ones included, uses the template or one of its versions.
 
 Arguments: `<template-id>`
 
@@ -978,7 +1010,7 @@ nuntly templates delete tpl_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly templates list`
 
-List the organization templates.
+Lists the templates of your organization, newest first, with their name, type, alias and whether a version has been published yet.
 
 Pagination: `--cursor`, `--limit`, `--all`
 
@@ -988,7 +1020,7 @@ nuntly templates list
 
 #### `nuntly templates retrieve`
 
-Retrieve one template.
+Retrieves a template with its name, its type, broadcast or transactional, its optional alias, and whether a version has been published yet.
 
 Arguments: `<template-id>`
 
@@ -998,11 +1030,11 @@ nuntly templates retrieve tpl_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly templates update`
 
-Rename a template.
+Renames a template, or sets, changes or removes the alias you use to send it. An alias already used by another template is refused.
 
 Arguments: `<template-id>`
 
-Optional: `--name`
+Optional: `--name`, `--alias`
 
 ```bash
 nuntly templates update tpl_01kabn43yqyxn2bx4ve84mczd3 --name "Welcome email"
@@ -1050,7 +1082,7 @@ nuntly threads update thr_01kabn43yqyxn2bx4ve84mczd3 --add-labels urgent
 
 #### `nuntly topics memberships list`
 
-List a topic's explicit membership records only. A contact without one is subscribed by default.
+Lists the contacts with a subscription state set for a topic, subscribed or unsubscribed. Every other contact is subscribed to the topic by default.
 
 Arguments: `<topic-id>`
 
@@ -1062,7 +1094,7 @@ nuntly topics memberships list tpc_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly topics create`
 
-Create a topic.
+Creates a topic, such as a newsletter or product updates, that contacts can unsubscribe from without leaving your other emails. All start subscribed.
 
 Required: `--name`
 
@@ -1072,7 +1104,7 @@ nuntly topics create --name "product updates"
 
 #### `nuntly topics delete`
 
-Delete a topic.
+Deletes a topic. Refused while a contact is unsubscribed from it, or until every broadcast that uses the topic is sent or failed.
 
 Arguments: `<topic-id>`
 
@@ -1082,7 +1114,7 @@ nuntly topics delete tpc_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly topics list`
 
-List the organization topics.
+Lists your topics, newest first. Topics let contacts unsubscribe from one kind of email, such as a newsletter, and keep getting the others.
 
 Pagination: `--cursor`, `--limit`, `--all`
 
@@ -1092,7 +1124,7 @@ nuntly topics list
 
 #### `nuntly topics retrieve`
 
-Retrieve one topic.
+Retrieves a topic with its name and the dates it was created and last changed. List its memberships to see who unsubscribed from it.
 
 Arguments: `<topic-id>`
 
@@ -1102,7 +1134,7 @@ nuntly topics retrieve tpc_01kabn43yqyxn2bx4ve84mczd3
 
 #### `nuntly topics update`
 
-Rename a topic.
+Renames a topic. Each topic name is unique in your organization, so a name already used by another topic is refused. Subscriptions are kept.
 
 Arguments: `<topic-id>`
 
@@ -1136,7 +1168,7 @@ nuntly webhooks events replay wh_01ka8k8s80gvx9604cn9am5st4 evt_01ka8k8s80gvx960
 
 #### `nuntly webhooks events deliveries list`
 
-Lists the delivery attempts of a webhook event to an endpoint, with the status, HTTP response code, response data, and delivery time of each attempt.
+Lists the delivery attempts of a webhook event to an endpoint, with the status, code (HTTP status or a reason such as `dns_error`) and response of each.
 
 Arguments: `<id>`, `<event-id>`
 

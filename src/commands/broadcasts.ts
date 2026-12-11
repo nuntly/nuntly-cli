@@ -13,7 +13,9 @@ broadcastsCommand.addCommand(recipientsSub);
 
 recipientsSub
   .command('list')
-  .description('List the recipients of a broadcast.')
+  .description(
+    'Lists who a broadcast was sent to and what happened to each message, newest first, so you can follow delivery once the broadcast goes out.',
+  )
   .argument('<broadcast-id>', 'The broadcastId')
   .option('--cursor <cursor>', 'Pagination cursor')
   .option('--limit <limit>', 'The maximum number of results to return, from 1 to 30. Defaults to 30.')
@@ -56,7 +58,9 @@ recipientsSub
 
 broadcastsCommand
   .command('create')
-  .description('Create a broadcast for your contacts.')
+  .description(
+    'Creates a draft broadcast to email your contacts: pick a sender on a verified domain, a template, a subject and an audience. Nothing is sent yet.',
+  )
   .option('--template-id <value>', 'The template to send.')
   .option('--from <value>', 'The sender address, on a verified domain. (required)')
   .option('--name <value>', 'An internal label, shown only to your team.')
@@ -108,7 +112,9 @@ broadcastsCommand
 
 broadcastsCommand
   .command('delete')
-  .description('Delete a draft, scheduled, or failed broadcast.')
+  .description(
+    'Deletes a draft, scheduled or failed broadcast. A broadcast that is sending or already sent stays in your history and cannot be deleted.',
+  )
   .argument('<broadcast-id>', 'The broadcastId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
   .option('-q, --quiet', 'Shorthand for --format quiet')
@@ -129,7 +135,9 @@ broadcastsCommand
 
 broadcastsCommand
   .command('list')
-  .description('List the organization broadcasts.')
+  .description(
+    'Lists your broadcasts, newest first, to follow what is still a draft, what is scheduled, what is sending and what has already been sent.',
+  )
   .option('--cursor <cursor>', 'Pagination cursor')
   .option('--limit <limit>', 'The maximum number of results to return, from 1 to 30. Defaults to 30.')
   .option('--all', 'Fetch all pages (auto-paginate)')
@@ -165,7 +173,9 @@ broadcastsCommand
 
 broadcastsCommand
   .command('retrieve')
-  .description('Retrieve a broadcast and its status.')
+  .description(
+    'Retrieves a broadcast to check where it stands: its status and since when, its sender, subject, template, audience and personalization values.',
+  )
   .argument('<broadcast-id>', 'The broadcastId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
   .option('-q, --quiet', 'Shorthand for --format quiet')
@@ -185,7 +195,9 @@ broadcastsCommand
 
 broadcastsCommand
   .command('send')
-  .description('Send a broadcast now or schedule it.')
+  .description(
+    'Sends a broadcast to its audience right away, or schedules it for a later date. The request returns as soon as the send is accepted.',
+  )
   .argument('<broadcast-id>', 'The broadcastId')
   .option('--scheduled-at <value>', 'When to send. Omit to send immediately.')
   .option('--file <path>', 'Read JSON body from file (use - for stdin)')
@@ -221,7 +233,9 @@ broadcastsCommand
 
 broadcastsCommand
   .command('update')
-  .description('Edit a draft or scheduled broadcast.')
+  .description(
+    'Changes the sender, name, subject, template, audience or personalization of a draft or scheduled broadcast, or moves a scheduled one back to draft.',
+  )
   .argument('<broadcast-id>', 'The broadcastId')
   .option('--template-id <value>', 'Set to null to detach the template.')
   .option('--from <value>', 'The sender address, on a verified domain.')

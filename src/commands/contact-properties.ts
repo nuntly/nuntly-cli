@@ -10,7 +10,9 @@ export const contactPropertiesCommand = new Command('contact-properties').descri
 
 contactPropertiesCommand
   .command('create')
-  .description('Create a contact property.')
+  .description(
+    'Creates a contact property, such as a plan or a first name, to store on your contacts and use in your templates. Its name and type are final.',
+  )
   .option(
     '--name <value>',
     "A name for the property, used as its key in a contact's properties. Stored trimmed, with the letter case it was typed with. (required)",
@@ -56,7 +58,9 @@ contactPropertiesCommand
 
 contactPropertiesCommand
   .command('delete')
-  .description('Delete a contact property.')
+  .description(
+    'Deletes a contact property you no longer use. Refused while a contact still has a value for it, so clear those values from your contacts first.',
+  )
   .argument('<contact-property-id>', 'The contactPropertyId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
   .option('-q, --quiet', 'Shorthand for --format quiet')
@@ -77,7 +81,9 @@ contactPropertiesCommand
 
 contactPropertiesCommand
   .command('list')
-  .description('List the organization contact properties.')
+  .description(
+    'Lists the contact properties of your organization: the fields you store on each contact to personalize your broadcasts, newest first.',
+  )
   .option('--cursor <cursor>', 'Pagination cursor')
   .option('--limit <limit>', 'The maximum number of results to return, from 1 to 30. Defaults to 30.')
   .option('--all', 'Fetch all pages (auto-paginate)')
@@ -113,7 +119,9 @@ contactPropertiesCommand
 
 contactPropertiesCommand
   .command('retrieve')
-  .description('Retrieve one contact property.')
+  .description(
+    'Retrieves a contact property with its name, its type, its description and the default value that new contacts get when they do not set it.',
+  )
   .argument('<contact-property-id>', 'The contactPropertyId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
   .option('-q, --quiet', 'Shorthand for --format quiet')
@@ -133,7 +141,9 @@ contactPropertiesCommand
 
 contactPropertiesCommand
   .command('update')
-  .description('Update a contact property.')
+  .description(
+    'Changes the description or the default value of a contact property. Its name and its type are set when you create it and cannot change.',
+  )
   .argument('<contact-property-id>', 'The contactPropertyId')
   .option('--description <value>', 'An optional description of the property. (null to clear)')
   .option(

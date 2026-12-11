@@ -44,7 +44,7 @@ const SUBCOMMANDS: Record<string, string[]> = {
   'api-keys': ['create', 'delete', 'list', 'retrieve', 'update'],
   broadcasts: ['create', 'delete', 'list', 'retrieve', 'send', 'update', 'recipients'],
   'contact-properties': ['create', 'delete', 'list', 'retrieve', 'update'],
-  contacts: ['create', 'delete', 'list', 'retrieve', 'update', 'segments', 'topics'],
+  contacts: ['create', 'delete', 'list', 'retrieve', 'update', 'segments', 'imports', 'topics'],
   domains: ['create', 'delete', 'list', 'retrieve', 'update'],
   emails: ['cancel', 'list', 'retrieve', 'send', 'events', 'bulk', 'content', 'stats'],
   inboxes: ['create', 'delete', 'list', 'retrieve', 'update', 'threads', 'messages'],

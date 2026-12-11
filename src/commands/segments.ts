@@ -12,7 +12,9 @@ segmentsCommand.addCommand(membersSub);
 
 membersSub
   .command('list')
-  .description('List the members of a segment.')
+  .description(
+    'Lists the contacts in a segment, most recently added first. These are the contacts a broadcast sent to this segment will reach.',
+  )
   .argument('<segment-id>', 'The segmentId')
   .option('--cursor <cursor>', 'Pagination cursor')
   .option('--limit <limit>', 'The maximum number of results to return, from 1 to 30. Defaults to 30.')
@@ -55,7 +57,9 @@ membersSub
 
 segmentsCommand
   .command('create')
-  .description('Create an organization-level static segment.')
+  .description(
+    'Creates a segment, a named group of contacts such as beta users or VIP customers. Add contacts to it, then send a broadcast to that group only.',
+  )
   .option('--name <value>', 'A name for the segment, shown to your team. Stored lowercased and trimmed. (required)')
   .option('--file <path>', 'Read JSON body from file (use - for stdin)')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
@@ -82,7 +86,9 @@ segmentsCommand
 
 segmentsCommand
   .command('delete')
-  .description('Delete a segment.')
+  .description(
+    'Deletes a segment and empties it, without deleting its contacts. Refused until every broadcast that targets the segment is sent or failed.',
+  )
   .argument('<segment-id>', 'The segmentId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
   .option('-q, --quiet', 'Shorthand for --format quiet')
@@ -103,7 +109,9 @@ segmentsCommand
 
 segmentsCommand
   .command('list')
-  .description('List the organization segments.')
+  .description(
+    'Lists the segments of your organization, newest first. A segment lets a broadcast reach one group of contacts instead of your whole audience.',
+  )
   .option('--cursor <cursor>', 'Pagination cursor')
   .option('--limit <limit>', 'The maximum number of results to return, from 1 to 30. Defaults to 30.')
   .option('--all', 'Fetch all pages (auto-paginate)')
@@ -139,7 +147,9 @@ segmentsCommand
 
 segmentsCommand
   .command('retrieve')
-  .description('Retrieve one segment.')
+  .description(
+    'Retrieves a segment with its name and the dates it was created and last changed. List its members to see which contacts a broadcast would reach.',
+  )
   .argument('<segment-id>', 'The segmentId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
   .option('-q, --quiet', 'Shorthand for --format quiet')
@@ -159,7 +169,9 @@ segmentsCommand
 
 segmentsCommand
   .command('update')
-  .description('Rename a segment.')
+  .description(
+    'Renames a segment. Each segment name is unique in your organization, so a name already used by another segment is refused. Its members are kept.',
+  )
   .argument('<segment-id>', 'The segmentId')
   .option('--name <value>', 'A name for the segment, shown to your team. Stored lowercased and trimmed. (required)')
   .option('--file <path>', 'Read JSON body from file (use - for stdin)')

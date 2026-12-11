@@ -1,9 +1,10 @@
-import { Command } from '@commander-js/extra-typings';
+import { Command, Option } from '@commander-js/extra-typings';
 import type { CreateTemplateRequest, CreateTemplateVersionRequest, UpdateTemplateRequest } from '@nuntly/sdk';
 import { confirmAction, createNuntlyClient } from '../auth.js';
 import { resolveBody } from '../files.js';
 import { parseFormat, printError, printResult } from '../output.js';
 import { withSpinner } from '../spinner.js';
+import { nullable } from '../values.js';
 
 export const templatesCommand = new Command('templates').description('Templates resource.');
 
@@ -12,7 +13,9 @@ templatesCommand.addCommand(versionsSub);
 
 versionsSub
   .command('create')
-  .description('Create a draft version of a template.')
+  .description(
+    'Writes new content for a template as a draft version: subject, HTML, optional text and the variables it uses. Publish it when it is ready.',
+  )
   .argument('<template-id>', 'The templateId')
   .option('--subject <value>', 'subject (required)')
   .option('--html <value>', 'html (required)')
@@ -48,7 +51,9 @@ versionsSub
 
 versionsSub
   .command('list')
-  .description('List the versions of a template.')
+  .description(
+    'Lists the versions of a template, newest first, to compare drafts with the published version and see when each one was published.',
+  )
   .argument('<template-id>', 'The templateId')
   .option('--cursor <cursor>', 'Pagination cursor')
   .option('--limit <limit>', 'The maximum number of results to return, from 1 to 30. Defaults to 30.')
@@ -91,7 +96,9 @@ versionsSub
 
 versionsSub
   .command('publish')
-  .description('Publish a draft template version.')
+  .description(
+    'Publishes a draft version so new broadcasts and new sends of the template use it. Its content is checked first, and a version that fails is refused.',
+  )
   .argument('<template-id>', 'The templateId')
   .argument('<version-id>', 'The versionId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
@@ -115,7 +122,9 @@ versionsSub
 
 versionsSub
   .command('retrieve')
-  .description('Retrieve one content version.')
+  .description(
+    'Retrieves a template version with its subject, its status, its variables and the date it was published. Download its HTML and text separately.',
+  )
   .argument('<template-id>', 'The templateId')
   .argument('<version-id>', 'The versionId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
@@ -142,7 +151,9 @@ versionsSub.addCommand(versionsContentSub);
 
 versionsContentSub
   .command('retrieve')
-  .description("Get download links for a version's HTML and text.")
+  .description(
+    'Gives temporary links to download the HTML and text content of a template version, with the time each link expires or why it is missing.',
+  )
   .argument('<template-id>', 'The templateId')
   .argument('<version-id>', 'The versionId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
@@ -168,8 +179,14 @@ versionsContentSub
 
 templatesCommand
   .command('create')
-  .description('Create a template.')
+  .description(
+    'Creates a template for a broadcast or a transactional email, with a name and an optional alias. Write its content as versions, then publish one.',
+  )
   .option('--name <value>', 'A name for the template, shown only to your team. (required)')
+  .addOption(
+    new Option('--type <value>', 'What the template is sent as.').choices(['transactional', 'broadcast'] as const),
+  )
+  .option('--alias <value>', 'A unique name within the organization, usable in place of the template id.')
   .option('--file <path>', 'Read JSON body from file (use - for stdin)')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
   .option('-q, --quiet', 'Shorthand for --format quiet')
@@ -185,6 +202,8 @@ templatesCommand
       const { nuntly } = createNuntlyClient(cmd);
       const body = resolveBody(opts.file, {
         name: opts.name,
+        type: opts.type,
+        alias: opts.alias,
       });
       const result = await withSpinner('Creating...', () => nuntly.templates.create(body as CreateTemplateRequest));
       printResult(result, opts);
@@ -195,7 +214,9 @@ templatesCommand
 
 templatesCommand
   .command('delete')
-  .description('Delete a template and its versions.')
+  .description(
+    'Deletes a template and all its versions. Refused once any broadcast, sent ones included, uses the template or one of its versions.',
+  )
   .argument('<template-id>', 'The templateId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
   .option('-q, --quiet', 'Shorthand for --format quiet')
@@ -216,7 +237,9 @@ templatesCommand
 
 templatesCommand
   .command('list')
-  .description('List the organization templates.')
+  .description(
+    'Lists the templates of your organization, newest first, with their name, type, alias and whether a version has been published yet.',
+  )
   .option('--cursor <cursor>', 'Pagination cursor')
   .option('--limit <limit>', 'The maximum number of results to return, from 1 to 30. Defaults to 30.')
   .option('--all', 'Fetch all pages (auto-paginate)')
@@ -252,7 +275,9 @@ templatesCommand
 
 templatesCommand
   .command('retrieve')
-  .description('Retrieve one template.')
+  .description(
+    'Retrieves a template with its name, its type, broadcast or transactional, its optional alias, and whether a version has been published yet.',
+  )
   .argument('<template-id>', 'The templateId')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
   .option('-q, --quiet', 'Shorthand for --format quiet')
@@ -272,9 +297,12 @@ templatesCommand
 
 templatesCommand
   .command('update')
-  .description('Rename a template.')
+  .description(
+    'Renames a template, or sets, changes or removes the alias you use to send it. An alias already used by another template is refused.',
+  )
   .argument('<template-id>', 'The templateId')
   .option('--name <value>', 'A name for the template, shown only to your team.')
+  .option('--alias <value>', 'Set to null to remove the alias.')
   .option('--file <path>', 'Read JSON body from file (use - for stdin)')
   .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
   .option('-q, --quiet', 'Shorthand for --format quiet')
@@ -290,6 +318,7 @@ templatesCommand
       const { nuntly } = createNuntlyClient(cmd);
       const body = resolveBody(opts.file, {
         name: opts.name,
+        alias: nullable(opts.alias),
       });
       const result = await withSpinner('Updating...', () =>
         nuntly.templates.update(templateId, body as UpdateTemplateRequest),
