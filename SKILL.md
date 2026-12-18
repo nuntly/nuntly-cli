@@ -932,7 +932,7 @@ nuntly segments update seg_01kabn43yqyxn2bx4ve84mczd3 --name "vip customers"
 
 #### `nuntly templates versions create`
 
-Writes new content for a template as a draft version: subject, HTML, optional text and the variables it uses. Publish it when it is ready.
+Creates a draft version of a template from a subject, HTML, optional text and variables. Unchanged content returns the latest version instead.
 
 Arguments: `<template-id>`
 
