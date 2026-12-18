@@ -1,5 +1,10 @@
 import { Command, Option } from '@commander-js/extra-typings';
-import type { CreateTemplateRequest, CreateTemplateVersionRequest, UpdateTemplateRequest } from '@nuntly/sdk';
+import type {
+  CreateTemplateRequest,
+  CreateTemplateVersionRequest,
+  RenderTemplateRequest,
+  UpdateTemplateRequest,
+} from '@nuntly/sdk';
 import { confirmAction, createNuntlyClient } from '../auth.js';
 import { resolveBody } from '../files.js';
 import { parseFormat, printError, printResult } from '../output.js';
@@ -268,6 +273,49 @@ templatesCommand
         );
         printResult({ data: page.data, nextCursor: page.nextCursor }, opts);
       }
+    } catch (error) {
+      printError(error, opts);
+    }
+  });
+
+templatesCommand
+  .command('render')
+  .description(
+    'Renders content for a template with sample values, without storing it, and lists every refusal a version with that content would get. Use made-up sample values.',
+  )
+  .argument('<template-id>', 'The templateId')
+  .option('--subject <value>', 'subject (required)')
+  .option('--html <value>', 'html (required)')
+  .option('--text <value>', 'The plain-text body.')
+  .option(
+    '--variables <value>',
+    'Variables the content may reference. More than 20 are listed as refusals; more than 100 make the request malformed.',
+  )
+  .option('--sample <value>', 'Made-up values to render the content with. Never stored.')
+  .option('--file <path>', 'Read JSON body from file (use - for stdin)')
+  .option('--format <fmt>', 'Output format: json, raw, yaml, csv, markdown, table, quiet', parseFormat)
+  .option('-q, --quiet', 'Shorthand for --format quiet')
+  .option('--raw', 'Shorthand for --format raw')
+  .option('--fields <fields>', 'Comma-separated list of fields to display')
+  .option('--no-header', 'Omit column headers in table/csv output')
+  .addHelpText(
+    'after',
+    "\nExample:\n  $ nuntly templates render tpl_01kabn43yqyxn2bx4ve84mczd3 --subject \"Verify your email address\" --html '<h1>Welcome</h1><p>Thank you for signing up! Please verify your email address.</p>' --text 'Thank you for signing up! Please verify your email address.'\n  $ cat payload.json | nuntly templates render tpl_01kabn43yqyxn2bx4ve84mczd3 --file -\n  $ nuntly templates render tpl_01kabn43yqyxn2bx4ve84mczd3 --file payload.json",
+  )
+  .action(async (templateId, opts, cmd) => {
+    try {
+      const { nuntly } = createNuntlyClient(cmd);
+      const body = resolveBody(opts.file, {
+        subject: opts.subject,
+        html: opts.html,
+        text: opts.text,
+        variables: opts.variables != null ? JSON.parse(opts.variables as string) : undefined,
+        sample: opts.sample != null ? JSON.parse(opts.sample as string) : undefined,
+      });
+      const result = await withSpinner('Loading...', () =>
+        nuntly.templates.render(templateId, body as RenderTemplateRequest),
+      );
+      printResult(result, opts);
     } catch (error) {
       printError(error, opts);
     }
