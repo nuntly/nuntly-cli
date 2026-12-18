@@ -52,7 +52,7 @@ const SUBCOMMANDS: Record<string, string[]> = {
   namespaces: ['create', 'delete', 'list', 'retrieve', 'update', 'inboxes'],
   organizations: ['list', 'retrieve', 'usage'],
   segments: ['create', 'delete', 'list', 'retrieve', 'update', 'members'],
-  templates: ['create', 'delete', 'list', 'retrieve', 'update', 'versions'],
+  templates: ['create', 'delete', 'list', 'render', 'retrieve', 'update', 'versions'],
   threads: ['retrieve', 'update', 'messages'],
   topics: ['create', 'delete', 'list', 'retrieve', 'update', 'memberships'],
   webhooks: ['create', 'delete', 'list', 'retrieve', 'update', 'events'],

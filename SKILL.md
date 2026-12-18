@@ -1018,6 +1018,20 @@ Pagination: `--cursor`, `--limit`, `--all`
 nuntly templates list
 ```
 
+#### `nuntly templates render`
+
+Renders content for a template with sample values, without storing it, and lists every refusal a version with that content would get. Use made-up sample values.
+
+Arguments: `<template-id>`
+
+Required: `--subject`, `--html`
+
+Optional: `--text`, `--variables` (JSON), `--sample` (JSON)
+
+```bash
+nuntly templates render tpl_01kabn43yqyxn2bx4ve84mczd3 --subject "Verify your email address" --html '<h1>Welcome</h1><p>Thank you for signing up! Please verify your email address.</p>' --text 'Thank you for signing up! Please verify your email address.'
+```
+
 #### `nuntly templates retrieve`
 
 Retrieves a template with its name, its type, broadcast or transactional, its optional alias, and whether a version has been published yet.
